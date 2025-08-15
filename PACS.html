@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/x-icon" href="/Title icon.ico">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title> Home | PACS Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --light-red:#ff6b6b;         /* primary */
+      --yellow:#ffd54f;            /* accent */
+      --blue-start:#a1c4fd;        /* fading blue start */
+      --blue-end:#c2e9fb;          /* fading blue end */
+      --ink:#1f2937;               /* text */
+      --muted:#6b7280;             /* secondary text */
+      --card:#ffffff;              /* cards */
+      --bg-overlay: rgba(255,255,255,.86);
+      --ring: rgba(255,107,107,.35);
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+    }
+
+    .header-logo {
+      width: 60px;
+      display: flex;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--ink);
+      background:
+        linear-gradient(120deg, var(--blue-start), var(--blue-end)) fixed;
+      position:relative;
+    }
+    /* Background image placeholder — replace 
+       url(...) with your own high-res image later */
+    body::before{
+      content:""; position:fixed; inset:0; z-index:-2;
+      background:url('https://images.unsplash.com/photo-1589935447067-553c9b9b6c9c?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
+      filter:contrast(1.05) saturate(1.1) brightness(.9);
+      opacity:.35;
+    }
+    body::after{
+      content:""; position:fixed; inset:0; z-index:-1;
+      background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.8));
+    }
+
+    .app{
+      display:grid; grid-template-columns: 280px 1fr; min-height:100vh;
+    }
+    aside{
+      backdrop-filter: blur(8px);
+      background: var(--bg-overlay);
+      padding:20px; border-right:1px solid rgba(0,0,0,.06);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; margin-bottom:18px;
+    }
+    .logo{
+      width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-weight:800; color:#fff;
+      background: conic-gradient(from 160deg, var(--light-red), var(--yellow), var(--blue-start));
+      box-shadow:0 6px 20px rgba(0,0,0,.15);
+    }
+    .brand h1{font-size:18px; margin:0; letter-spacing:.2px}
+    .brand small{display:block; color:var(--muted)}
+
+    nav{
+      display:flex; flex-direction:column; gap:6px; margin-top:10px;
+    }
+    .nav-btn{
+      appearance:none; border:0; background:transparent; text-align:left; width:100%;
+      padding:10px 12px; border-radius:12px; font-weight:600; color:var(--ink);
+      display:flex; align-items:center; gap:10px; cursor:pointer;
+    }
+    .nav-btn:hover{background:rgba(0,0,0,.04)}
+    .nav-btn.active{background:#fff; box-shadow:0 4px 16px rgba(0,0,0,.08), 0 0 0 3px var(--ring)}
+    .tag{font-size:11px; padding:2px 8px; border-radius:999px; background:var(--yellow);}
+
+    main{
+      padding:28px; display:flex; flex-direction:column; gap:20px;
+    }
+    .topbar{display:flex; gap:14px; align-items:center; justify-content:space-between}
+    .search{flex:1; position:relative}
+    .search input{width:100%; padding:12px 14px; border:1px solid rgba(0,0,0,.08); border-radius:14px; outline:none}
+    .pill{
+      background:linear-gradient(120deg, var(--light-red), var(--yellow)); color:#fff; font-weight:700;
+      padding:10px 14px; border-radius:999px; border:0; cursor:pointer; box-shadow:0 6px 16px rgba(255,107,107,.3);
+    }
+
+    .grid{display:grid; grid-template-columns: repeat(12, 1fr); gap:18px}
+    .card{
+      grid-column: span 12; background:var(--card); border-radius:16px; box-shadow: 0 6px 24px rgba(0,0,0,.08);
+      padding:18px; border:1px solid rgba(0,0,0,.06);
+    }
+    @media (min-width: 1000px){
+      .card.span6{grid-column: span 6}
+      .card.span4{grid-column: span 4}
+      .card.span8{grid-column: span 8}
+    }
+
+    h2{margin:0 0 10px 0; font-size:22px}
+    h3{margin:0 0 8px 0; font-size:16px; color:var(--muted)}
+    label{font-size:13px; color:var(--muted)}
+    input, select, textarea{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid rgba(0,0,0,.12); outline:none;
+      background:#fff;
+    }
+    textarea{min-height:110px; resize:vertical}
+    .row{display:grid; grid-template-columns:1fr; gap:12px}
+    @media (min-width: 720px){ .row.two{grid-template-columns:1fr 1fr} }
+    .actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .btn{appearance:none; border:0; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer}
+    .btn.primary{background:var(--light-red); color:#fff}
+    .btn.secondary{background:#f3f4f6}
+    .btn.success{background:var(--success); color:#fff}
+    .btn.warning{background:var(--warning); color:#fff}
+    .btn.ghost{background:transparent}
+    .status{padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700}
+    .status.submitted{background:rgba(37,99,235,.1); color:#2563eb}
+    .status.stamped{background:rgba(34,197,94,.12); color:#16a34a}
+    .status.pending{background:rgba(245,158,11,.12); color:#b45309}
+
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px; text-align:left; border-bottom:1px solid rgba(0,0,0,.06)}
+    th{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+    tr:hover td{background:rgba(0,0,0,.02)}
+
+    .footer{font-size:12px; color:var(--muted); text-align:center; padding:8px}
+
+    .badge{display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,.05); padding:6px 10px; border-radius:999px}
+    .notice{background:linear-gradient(90deg, rgba(255,107,107,.12), rgba(255,213,79,.12)); border:1px dashed rgba(0,0,0,.12); padding:14px; border-radius:12px}
+
+    .hidden{display:none !important}
+
+    .Home-icon {
+      margin-top: 2px;
+    }
+
+  </style>
+</head>
+<body style="margin-top: 0px;height: 750px;">
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="Home-icon"></div>
+        <div>
+          <div style="margin-left: 20px;"> <img src="Title icon.ico"> </div>
+          <h1 style="color: #2563eb;font-size: 18px;justify-content: center;">Probation and Aftercare Services Registry</h1>
+          <small style="margin-top: 10px;">Secure court-bound reporting</small>
+        </div>
+      </div>
+      <nav style="flex: auto;" id="sidebarNav">
+        <button class="nav-btn active" data-section="dashboard">🏠 Dashboard</button>
+        <button class="nav-btn" data-section="station-signup">🏢 Station Sign Up</button>
+        <button class="nav-btn" data-section="officer-signup">👤 Officer Sign Up</button>
+        <button class="nav-btn" data-section="submit-report">📝 Submit Report</button>
+        <a href="https://efiling.court.go.ke/kiosks" target="_blank">📥Court Stamping</a>
+        <button class="nav-btn" data-section="repository">📂 Reports Repository <span class="tag" id="repoCount">0</span></button>
+        <button class="nav-btn" data-section="messages">💬 Messaging</button>
+        <button class="nav-btn" data-section="meetings">🎥 Video Meetings</button>
+        <button class="nav-btn" data-section="settings">⚙️ Settings</button>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="search"><input id="searchInput" placeholder="Search reports by title, station or officer…" /></div>
+        <button class="pill" id="downloadCSV">Export CSV</button>
+      </div>
+
+      <section id="dashboard" class="grid">
+        <div class="card span8">
+          <h2>Workflow Overview</h2>
+          <p style="margin-top:6px; color:var(--muted)">Submit → Court stamps virtually → Auto‑reflects as <strong>Stamped</strong> and becomes available for download.</p>
+          <div class="row two" style="margin-top:12px">
+            <div class="badge">Submitted <strong id="countSubmitted">0</strong></div>
+            <div class="badge">Stamped <strong id="countStamped">0</strong></div>
+          </div>
+          <div style="margin-top:12px" class="notice">
+          </div>
+        </div>
+        <div class="card span4">
+          <h2>Quick Actions</h2>
+          <div class="actions" style="margin-top:10px">
+            <button class="btn primary" data-section-jump="submit-report">New Report</button>
+            <button class="btn secondary" data-section-jump="repository">Open Repository</button>
+            <button class="btn secondary" data-section-jump="messages">Open Messaging</button>
+            <button class="btn secondary" data-section-jump="meetings">Start Meeting</button>
+          </div>
+          <h3 style="margin-top:14px">Court Console (Demo)</h3>
+          <p class="muted">For demonstration only: mark a selected report as stamped from the Court Console.</p>
+          <div class="row">
+            <select id="courtReportSelect"></select>
+            <button class="btn success" id="markStamped">Mark as Stamped</button>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <h2>Recent Reports</h2>
+          <div class="row">
+            <table id="recentReportsTable">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Station</th>
+                  <th>Officer</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                  <th>Download</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="station-signup" class="grid hidden">
+        <div class="card span6">
+          <h2>Register a Probation Station</h2>
+          <form id="stationSignupForm" class="row">
+            <div class="row two">
+              <div>
+                <label>Station Name</label>
+                <input name="name" required placeholder="e.g., Chuka Probation Station" />
+              </div>
+              <div>
+                <label>County</label>
+                <input name="county" required placeholder="e.g., Tharaka-Nithi" />
+              </div>
+            </div>
+            <div class="row two">
+              <div>
+                <label>Email</label>
+                <input name="email" type="email" required placeholder="station@example.go.ke" />
+              </div>
+              <div>
+                <label>Phone</label>
+                <input name="phone" required placeholder="07xx xxx xxx" />
+              </div>
+            </div>
+            <div>
+              <label>Physical Address</label>
+              <input name="address" placeholder="P.O. Box, Town" />
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Create Station Account</button>
+              <button class="btn ghost" type="reset">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card span6">
+          <h2>Registered Stations</h2>
+          <table id="stationsTable">
+            <thead><tr><th>Name</th><th>County</th><th>Email</th><th>Phone</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="officer-signup" class="grid hidden">
+        <div class="card span6">
+          <h2>Register an Individual Officer</h2>
+          <form id="officerSignupForm" class="row">
+            <div class="row two">
+              <div>
+                <label>Full Name</label>
+                <input name="name" required placeholder="e.g., Dennis Mawera" />
+              </div>
+              <div>
+                <label>PF/ID Number</label>
+                <input name="pf" required placeholder="e.g., PF12345" />
+              </div>
+            </div>
+            <div class="row two">
+              <div>
+                <label>Email</label>
+                <input name="email" type="email" required placeholder="officer@example.go.ke" />
+              </div>
+              <div>
+                <label>Phone</label>
+                <input name="phone" required placeholder="07xx xxx xxx" />
+              </div>
+            </div>
+            <div class="row two">
+              <div>
+                <label>Station</label>
+                <select name="station" id="officerStationSelect" required></select>
+              </div>
+              <div>
+                <label>Role</label>
+                <select name="role" required>
+                  <option>Probation Officer</option>
+                  <option>Station Head</option>
+                  <option>Court Clerk (Demo)</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Create Officer Account</button>
+              <button class="btn ghost" type="reset">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card span6">
+          <h2>Registered Officers</h2>
+          <table id="officersTable">
+            <thead><tr><th>Name</th><th>PF/ID</th><th>Station</th><th>Role</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="submit-report" class="grid hidden">
+        <div class="card span8">
+          <h2>Submit Report to Court</h2>
+          <form id="reportForm" class="row">
+            <div class="row two">
+              <div>
+                <label>Report Title</label>
+                <input name="title" required placeholder="e.g., Pre-Sentence Report: Republic v. X" />
+              </div>
+              <div>
+                <label>Station</label>
+                <select name="station" id="reportStationSelect" required></select>
+              </div>
+            </div>
+            <div class="row two">
+              <div>
+                <label>Officer</label>
+                <select name="officer" id="reportOfficerSelect" required></select>
+              </div>
+              <div>
+                <label>Court</label>
+                <input name="court" required placeholder="e.g., Chuka Law Courts" />
+              </div>
+            </div>
+            <div>
+              <label>Notes / Cover Letter</label>
+              <textarea name="notes" placeholder="Brief note to the court…"></textarea>
+            </div>
+            <div>
+              <label>Upload Report (PDF/Doc)</label>
+              <input name="file" id="reportFile" type="file" accept=".pdf,.doc,.docx" required />
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Submit to Court</button>
+              <span class="badge">Status: <span class="status pending">Pending Submission</span></span>
+            </div>
+          </form>
+        </div>
+        <div class="card span4">
+          <h2>Submission Tips</h2>
+          <ul>
+            <li>Ensure report is signed digitally.</li>
+            <li>Include victim views & community perception.</li>
+            <li>Set a clear recommendation (e.g., Probation Order/CSO).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="court-console" class="grid hidden">
+        <div class="card span12">
+          <h2>Court Virtual Stamping Console (Demo)</h2>
+          <p>This simulates the court site stamping the received reports. In production, this would sit on the Judiciary side. Once stamped, status reflects here automatically.</p>
+          <table id="courtTable">
+            <thead><tr><th>Title</th><th>Station</th><th>Officer</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="repository" class="grid hidden">
+        <div class="card span12">
+          <h2>All Reports (Archive & Download)</h2>
+          <table id="repoTable">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Station</th>
+                <th>Officer</th>
+                <th>Court</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Stamped</th>
+                <th>Download</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="messages" class="grid hidden">
+        <div class="card span8">
+          <h2>Messaging & Concerns</h2>
+          <div id="messageList" style="max-height:360px; overflow:auto; border:1px solid rgba(0,0,0,.06); border-radius:12px; padding:10px; background:#fff"></div>
+          <form id="messageForm" class="row" style="margin-top:12px">
+            <div class="row two">
+              <input name="sender" placeholder="Your name/role" required />
+              <input name="topic" placeholder="Topic (optional)" />
+            </div>
+            <textarea name="body" placeholder="Raise a concern or leave a note…" required></textarea>
+            <div class="actions">
+              <button class="btn primary" type="submit">Send</button>
+              <button class="btn secondary" type="button" id="clearMessages">Clear All (demo)</button>
+            </div>
+          </form>
+        </div>
+        <div class="card span4">
+          <h2>Guidelines</h2>
+          <p>Use respectful language. Avoid case identifiers that could reveal protected information in a public thread.</p>
+          <p>For case-specific items, use the report notes or secure channels.</p>
+        </div>
+      </section>
+
+      <section id="meetings" class="grid hidden">
+        <div class="card span7">
+          <h2>Video Meetings</h2>
+          <div class="row two">
+            <input id="meetingRoom" placeholder="Enter meeting room name (e.g., Chuka-Case-1234)" />
+            <button class="btn primary" id="startMeeting">Start / Join Meeting</button>
+          </div>
+          <div id="jitsi" style="margin-top:12px; height:520px; border-radius:12px; overflow:hidden; background:#000"></div>
+          <p class="muted">Powered by Jitsi Meet (embed). Replace with your official VC provider later.</p>
+        </div>
+        <div class="card span5">
+          <h2>Meeting Tips</h2>
+          <ul>
+            <li>Mute when not speaking.</li>
+            <li>Use case codes, not full names, in public rooms.</li>
+            <li>Share documents via the Repository for record-keeping.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="settings" class="grid hidden">
+        <div class="card span6">
+          <h2>Branding & Theme</h2>
+          <p>Theme colours are set to light red, yellow and fading blue. Adjust in <code>:root</code> CSS variables.</p>
+          <div class="row two">
+            <div><label>Primary (light red)</label><input id="setPrimary" value="#ff6b6b" /></div>
+            <div><label>Accent (yellow)</label><input id="setYellow" value="#ffd54f" /></div>
+          </div>
+          <div class="row two">
+            <div><label>Blue gradient start</label><input id="setBlueStart" value="#a1c4fd" /></div>
+            <div><label>Blue gradient end</label><input id="setBlueEnd" value="#c2e9fb" /></div>
+          </div>
+          <div class="actions" style="margin-top:8px">
+            <button class="btn primary" id="applyTheme">Apply Theme</button>
+          </div>
+          <h3 style="margin-top:14px">Background Image</h3>
+          <p>Replace the URL in the CSS <code>body::before</code> rule with your official image.</p>
+        </div>
+        <div class="card span6">
+          <h2>Data (Demo)</h2>
+          <div class="actions">
+            <button class="btn warning" id="seedData">Seed Sample Data</button>
+            <button class="btn danger" id="resetAll">Reset All Demo Data</button>
+          </div>
+          <p class="muted">This affects localStorage only, for demonstration.</p>
+        </div>
+      </section>
+
+      <div class="footer">© <span id="year"></span> Probation Registry — By Musingila TM
+      </div>
+    </main>
+  </div>
+
+  <!-- Jitsi embed for demo video meetings -->
+  <script src="https://meet.jit.si/external_api.js"></script>
+
+  <script>
+    /* ---------------------- Utilities & Storage ---------------------- */
+    const DB_KEYS = {
+      stations:'pr_stations',
+      officers:'pr_officers',
+      reports:'pr_reports',
+      messages:'pr_messages'
+    }
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const fmtDate = ts => new Date(ts).toLocaleString();
+
+    const db = {
+      get:(k)=> JSON.parse(localStorage.getItem(k) || '[]'),
+      set:(k,v)=> localStorage.setItem(k, JSON.stringify(v))
+    }
+
+    const state = { jitsiApi:null };
+
+    function uid(){ return Math.random().toString(36).slice(2,10) }
+
+    function refreshCounts(){
+      const reports = db.get(DB_KEYS.reports);
+      const submitted = reports.filter(r=>r.status==='Submitted').length;
+      const stamped = reports.filter(r=>r.status==='Stamped').length;
+      $('#countSubmitted').textContent=submitted;
+      $('#countStamped').textContent=stamped;
+      $('#repoCount').textContent=reports.length;
+    }
+
+    function populateSelects(){
+      const stations = db.get(DB_KEYS.stations);
+      const officers = db.get(DB_KEYS.officers);
+      const stationOpts = stations.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+      $('#officerStationSelect').innerHTML = `<option value="" disabled selected>Select station…</option>`+stationOpts;
+      $('#reportStationSelect').innerHTML = `<option value="" disabled selected>Select station…</option>`+stationOpts;
+
+      const officerOpts = officers.map(o=>`<option value="${o.name}">${o.name}</option>`).join('');
+      $('#reportOfficerSelect').innerHTML = `<option value="" disabled selected>Select officer…</option>`+officerOpts;
+
+      // Court console selector
+      const reports = db.get(DB_KEYS.reports);
+      $('#courtReportSelect').innerHTML = reports.filter(r=>r.status!=='Stamped').map(r=>`<option value="${r.id}">${r.title}</option>`).join('');
+    }
+
+    function renderTables(){
+      const reports = db.get(DB_KEYS.reports).sort((a,b)=>b.submittedAt-a.submittedAt);
+      const recentBody = $('#recentReportsTable tbody');
+      const repoBody = $('#repoTable tbody');
+      const courtBody = $('#courtTable tbody');
+      recentBody.innerHTML = reports.slice(0,6).map(rowTemplate).join('') || `<tr><td colspan="6">No reports yet.</td></tr>`;
+      repoBody.innerHTML = reports.map(rowTemplateFull).join('') || `<tr><td colspan="8">No reports yet.</td></tr>`;
+      courtBody.innerHTML = reports.map(r=>`
+        <tr>
+          <td>${r.title}</td>
+          <td>${r.station}</td>
+          <td>${r.officer}</td>
+          <td><span class="status ${r.status.toLowerCase()}">${r.status}</span></td>
+          <td>${r.status==='Stamped'?'<em>—</em>':`<button class="btn success" data-stamp="${r.id}">Stamp</button>`}</td>
+        </tr>`).join('');
+
+      // Attach stamp buttons
+      $$('#courtTable [data-stamp]').forEach(btn=>btn.addEventListener('click',()=>markStamped(btn.dataset.stamp)));
+    }
+
+    function rowTemplate(r){
+      return `<tr>
+        <td>${r.title}</td>
+        <td>${r.station}</td>
+        <td>${r.officer}</td>
+        <td><span class="status ${r.status.toLowerCase()}">${r.status}</span></td>
+        <td>${fmtDate(r.submittedAt)}</td>
+        <td>${r.fileUrl?`<a class="btn secondary" href="${r.fileUrl}" download>Download</a>`:'<em>—</em>'}</td>
+      </tr>`
+    }
+
+    function rowTemplateFull(r){
+      return `<tr>
+        <td>${r.title}</td>
+        <td>${r.station}</td>
+        <td>${r.officer}</td>
+        <td>${r.court}</td>
+        <td><span class="status ${r.status.toLowerCase()}">${r.status}</span></td>
+        <td>${fmtDate(r.submittedAt)}</td>
+        <td>${r.stampedAt?fmtDate(r.stampedAt):'<em>—</em>'}</td>
+        <td>${r.fileUrl?`<a class="btn secondary" href="${r.fileUrl}" download>Download</a>`:'<em>—</em>'}</td>
+      </tr>`
+    }
+
+    /* ---------------------- Navigation ---------------------- */
+    $$('#sidebarNav .nav-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        $$('#sidebarNav .nav-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const to = btn.dataset.section;
+        $$('main section').forEach(s=>s.classList.add('hidden'));
+        $('#'+to).classList.remove('hidden');
+      })
+    })
+
+    $$('[data-section-jump]').forEach(el=>{
+      el.addEventListener('click',()=>{
+        const to = el.dataset.sectionJump;
+        $(`#sidebarNav .nav-btn[data-section="${to}"]`).click();
+      })
+    })
+
+    /* ---------------------- Station Signup ---------------------- */
+    $('#stationSignupForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = Object.fromEntries(fd.entries());
+      const stations = db.get(DB_KEYS.stations);
+      stations.push(entry);
+      db.set(DB_KEYS.stations, stations);
+      e.target.reset();
+      toast('Station registered');
+      drawStations();
+      populateSelects();
+    })
+
+    function drawStations(){
+      const stations = db.get(DB_KEYS.stations);
+      const body = $('#stationsTable tbody');
+      body.innerHTML = stations.map(s=>`<tr><td>${s.name}</td><td>${s.county}</td><td>${s.email}</td><td>${s.phone}</td></tr>`).join('') || `<tr><td colspan="4">No stations yet.</td></tr>`;
+    }
+
+    /* ---------------------- Officer Signup ---------------------- */
+    $('#officerSignupForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = Object.fromEntries(fd.entries());
+      const officers = db.get(DB_KEYS.officers);
+      officers.push(entry);
+      db.set(DB_KEYS.officers, officers);
+      e.target.reset();
+      toast('Officer registered');
+      drawOfficers();
+      populateSelects();
+    })
+
+    function drawOfficers(){
+      const officers = db.get(DB_KEYS.officers);
+      const body = $('#officersTable tbody');
+      body.innerHTML = officers.map(o=>`<tr><td>${o.name}</td><td>${o.pf}</td><td>${o.station}</td><td>${o.role}</td></tr>`).join('') || `<tr><td colspan="4">No officers yet.</td></tr>`;
+    }
+
+    /* ---------------------- Report Submission ---------------------- */
+    $('#reportForm').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = Object.fromEntries(fd.entries());
+
+      const file = fd.get('file');
+      let fileUrl = '';
+      if (file && file.size>0){
+        fileUrl = URL.createObjectURL(file);
+      }
+      const reports = db.get(DB_KEYS.reports);
+      const report = {
+        id:uid(),
+        title:entry.title,
+        station:entry.station,
+        officer:entry.officer,
+        court:entry.court,
+        notes:entry.notes,
+        fileName:file?file.name:null,
+        fileUrl,
+        status:'Submitted',
+        submittedAt:Date.now(),
+        stampedAt:null
+      };
+      reports.push(report);
+      db.set(DB_KEYS.reports, reports);
+      e.target.reset();
+      toast('Report submitted to court');
+      refreshCounts();
+      renderTables();
+      populateSelects();
+      $(`#sidebarNav .nav-btn[data-section="repository"]`).click();
+    })
+
+    function markStamped(reportId){
+      const reports = db.get(DB_KEYS.reports);
+      const idx = reports.findIndex(r=>r.id===reportId);
+      if (idx>-1){
+        reports[idx].status='Stamped';
+        reports[idx].stampedAt=Date.now();
+        db.set(DB_KEYS.reports, reports);
+        toast('Report stamped');
+        refreshCounts();
+        renderTables();
+        populateSelects();
+      }
+    }
+
+    $('#markStamped').addEventListener('click',()=>{
+      const id = $('#courtReportSelect').value;
+      if(id) markStamped(id);
+    })
+
+    /* ---------------------- Search ---------------------- */
+    $('#searchInput').addEventListener('input', e=>{
+      const q = e.target.value.toLowerCase();
+      const rows = $$('#repoTable tbody tr');
+      rows.forEach(r=>{
+        const text = r.textContent.toLowerCase();
+        r.style.display = text.includes(q)?'':'none';
+      })
+    })
+
+    /* ---------------------- Messaging ---------------------- */
+    function drawMessages(){
+      const messages = db.get(DB_KEYS.messages).sort((a,b)=>a.ts-b.ts);
+      const wrap = $('#messageList');
+      wrap.innerHTML = messages.map(m=>`
+        <div style="margin:10px 0; padding:10px; border-radius:10px; background:rgba(0,0,0,.03)">
+          <strong>${m.sender}</strong> <small style="color:var(--muted)">• ${fmtDate(m.ts)}${m.topic?` • ${m.topic}`:''}</small>
+          <div style="margin-top:6px">${m.body.replace(/</g,'&lt;')}</div>
+        </div>`).join('') || '<em>No messages yet.</em>';
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    $('#messageForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = Object.fromEntries(fd.entries());
+      const messages = db.get(DB_KEYS.messages);
+      messages.push({ id:uid(), ...entry, ts:Date.now() });
+      db.set(DB_KEYS.messages, messages);
+      e.target.reset();
+      drawMessages();
+    })
+
+    $('#clearMessages').addEventListener('click',()=>{
+      if(confirm('Clear all messages? (demo only)')){
+        db.set(DB_KEYS.messages, []);
+        drawMessages();
+      }
+    })
+
+    /* ---------------------- Meetings (Jitsi) ---------------------- */
+    $('#startMeeting').addEventListener('click', ()=>{
+      const room = ($('#meetingRoom').value || 'Probation-Registry-Room').replace(/\s+/g,'-');
+      if(state.jitsiApi){ state.jitsiApi.dispose(); }
+      const domain = 'meet.jit.si';
+      const options = {
+        roomName: room,
+        width: '100%',
+        height: 520,
+        parentNode: document.querySelector('#jitsi'),
+        userInfo: { displayName: 'Probation Officer' }
+      };
+      state.jitsiApi = new JitsiMeetExternalAPI(domain, options);
+    })
+
+    /* ---------------------- Theme & Data ---------------------- */
+    $('#applyTheme').addEventListener('click',()=>{
+      document.documentElement.style.setProperty('--light-red', $('#setPrimary').value);
+      document.documentElement.style.setProperty('--yellow', $('#setYellow').value);
+      document.documentElement.style.setProperty('--blue-start', $('#setBlueStart').value);
+      document.documentElement.style.setProperty('--blue-end', $('#setBlueEnd').value);
+      toast('Theme updated');
+    })
+
+    $('#seedData').addEventListener('click',()=>{
+      if(!db.get(DB_KEYS.stations).length){
+        db.set(DB_KEYS.stations,[
+          {name:'Chuka Probation Station', county:'Tharaka-Nithi', email:'chuka@probation.go.ke', phone:'0700 000 001', address:'P.O. Box 39, Chuka'},
+          {name:'Meru Probation Station', county:'Meru', email:'meru@probation.go.ke', phone:'0700 000 002', address:'P.O. Box 100, Meru'}
+        ]);
+      }
+      if(!db.get(DB_KEYS.officers).length){
+        db.set(DB_KEYS.officers,[
+          {name:'Dennis Mawera', pf:'PF12345', email:'dennis@probation.go.ke', phone:'0700 111 111', station:'Chuka Probation Station', role:'Probation Officer'},
+          {name:'Titus Musingila', pf:'PF54321', email:'titus@probation.go.ke', phone:'0700 222 222', station:'Meru Probation Station', role:'Station Head'}
+        ]);
+      }
+      if(!db.get(DB_KEYS.reports).length){
+        const now = Date.now();
+        db.set(DB_KEYS.reports,[
+          {id:uid(), title:'Pre-Sentence Report: R v. JN', station:'Chuka Probation Station', officer:'Dennis Mawera', court:'Chuka Law Courts', notes:'', fileName:null, fileUrl:'', status:'Submitted', submittedAt:now-86400000, stampedAt:null},
+          {id:uid(), title:'Sentence Review: R v. PM', station:'Meru Probation Station', officer:'Titus Musingila', court:'Meru Law Courts', notes:'', fileName:null, fileUrl:'', status:'Stamped', submittedAt:now-172800000, stampedAt:now-86400000}
+        ]);
+      }
+      toast('Sample data seeded');
+      initUI();
+    })
+
+    $('#resetAll').addEventListener('click',()=>{
+      if(confirm('Reset all demo data?')){
+        Object.values(DB_KEYS).forEach(k=>localStorage.removeItem(k));
+        initUI();
+        toast('All data cleared');
+      }
+    })
+
+    /* ---------------------- Export CSV ---------------------- */
+    $('#downloadCSV').addEventListener('click',()=>{
+      const rows = db.get(DB_KEYS.reports);
+      const header = ['Title','Station','Officer','Court','Status','Submitted','Stamped'];
+      const csv = [header.join(',')].concat(rows.map(r=>[
+        r.title, r.station, r.officer, r.court, r.status, fmtDate(r.submittedAt), r.stampedAt?fmtDate(r.stampedAt):''
+      ].map(x=>`"${(x||'').toString().replace(/"/g,'\"')}"`).join(','))).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'probation-reports.csv'; a.click();
+      URL.revokeObjectURL(url);
+    })
+
+    /* ---------------------- Toast ---------------------- */
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.position='fixed'; t.style.right='16px'; t.style.bottom='16px'; t.style.padding='10px 14px';
+      t.style.background='var(--ink)'; t.style.color='#fff'; t.style.borderRadius='12px'; t.style.boxShadow='0 6px 18px rgba(0,0,0,.25)';
+      t.style.zIndex=9999; t.style.opacity='0'; t.style.transition='opacity .2s ease, transform .2s ease'; t.style.transform='translateY(8px)';
+      document.body.appendChild(t);
+      requestAnimationFrame(()=>{ t.style.opacity='1'; t.style.transform='translateY(0)'; });
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; setTimeout(()=>t.remove(),200)}, 1800);
+    }
+
+    /* ---------------------- Init ---------------------- */
+    function initUI(){
+      $('#year').textContent = new Date().getFullYear();
+      drawStations();
+      drawOfficers();
+      populateSelects();
+      renderTables();
+      drawMessages();
+      refreshCounts();
+    }
+
+    initUI();
+  </script>
+</body>
+</html>
+
